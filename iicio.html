@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <title>Inicio</title>
+</head>
+<body>
+    <div class="container py-5">
+        <div class="card shadow-sm mx-auto text-center" style="max-width: 24rem;">
+            <div class="card-body">
+                <img id="fotoUsuario" src="" alt="Foto de perfil" class="rounded-circle mb-3 d-none" width="85" height="85">
+                <h3 id="bienvenida" class="card-title mb-2">Hola, bienvenido</h3>
+                <p id="usuarioActual" class="fw-bold text-primary mb-1">Cargando usuario...</p>
+                <p id="correoUsuario" class="text-secondary small mb-4"></p>
+                <button id="btnCerrarSesion" class="btn btn-danger w-100 fw-bold">Cerrar sesión</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/bootstrap.bundle.min.js"></script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCBcQtphZoAaxbsDExZS6fFOYhRHHqKxzk",
+            authDomain: "login-confirebase.firebaseapp.com",
+            projectId: "login-confirebase",
+            storageBucket: "login-confirebase.firebasestorage.app",
+            messagingSenderId: "44124389633",
+            appId: "1:44124389633:web:3e14f08c6ed44a37675b00",
+            measurementId: "G-QLNXWTB3VZ"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                const nombre = user.displayName || user.email || "Usuario";
+                document.getElementById("bienvenida").textContent = `Hola, bienvenido ${nombre}`;
+                document.getElementById("usuarioActual").textContent = `Usuario: ${nombre}`;
+                document.getElementById("correoUsuario").textContent = user.email ? `Correo: ${user.email}` : "";
+
+                if (user.photoURL) {
+                    const img = document.getElementById("fotoUsuario");
+                    img.src = user.photoURL;
+                    img.classList.remove("d-none");
+                }
+            } else {
+                window.location.href = "registro.html";
+            }
+        });
+
+        document.getElementById("btnCerrarSesion").addEventListener("click", async () => {
+            await signOut(auth);
+            window.location.href = "registro.html";
+        });
+    </script>
+</body>
+</html>
